@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DR.PHONE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--mono:'JetBrains Mono','Courier New',monospace;--sb:52px;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#F4F4F5;min-height:100vh;display:flex;}
+
+/* ══ SIDEBAR ══ */
+#sidebar{width:var(--sb);background:#0A0A0A;display:flex;flex-direction:column;min-height:100vh;flex-shrink:0;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:width .2s ease;overflow:hidden;}
+#sidebar.expanded{width:200px;}
+#sidebar .logo-area{padding:14px 0;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1A1A1A;min-height:52px;flex-shrink:0;}
+#sidebar.expanded .logo-area{justify-content:flex-start;padding:14px 14px;}
+.logo-icon{flex-shrink:0;}
+.logo-text-sb{display:none;white-space:nowrap;margin-left:8px;}
+#sidebar.expanded .logo-text-sb{display:block;}
+.logo-acc{color:#00D4FF;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.04em;}
+.logo-wh{color:#fff;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.04em;}
+.store-lbl{font-size:9px;color:#4B5563;text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);margin-top:3px;}
+#sidebar nav{flex:1;padding:8px 0;}
+.nav-item{display:flex;align-items:center;justify-content:center;gap:0;padding:13px 0;cursor:pointer;color:#6B7280;font-size:13px;font-weight:500;border-left:3px solid transparent;transition:all .15s;white-space:nowrap;overflow:hidden;}
+#sidebar.expanded .nav-item{justify-content:flex-start;padding:11px 14px;gap:10px;}
+.nav-item:hover{background:#151515;color:#fff;}
+.nav-item.active{background:#151515;color:#fff;border-left-color:#00D4FF;}
+.nav-item svg{flex-shrink:0;}
+.nav-label{display:none;font-size:13px;}
+#sidebar.expanded .nav-label{display:inline;}
+#sidebar .bottom{padding:8px 0 12px;border-top:1px solid #1A1A1A;display:flex;flex-direction:column;align-items:center;gap:2px;}
+#sidebar.expanded .bottom{align-items:stretch;padding:8px 10px 12px;}
+.lang-wrap{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center;}
+#sidebar.expanded .lang-wrap{align-items:stretch;}
+.lang-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;border-radius:6px;cursor:pointer;color:#6B7280;font-size:12px;border:none;background:none;width:100%;transition:background .15s;}
+#sidebar.expanded .lang-btn{justify-content:flex-start;}
+.lang-btn:hover{background:#1A1A1A;color:#fff;}
+.lang-btn.active-lang{background:#1A1A1A;color:#fff;}
+.lang-label{display:none;}
+#sidebar.expanded .lang-label{display:inline;}
+.logout-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:6px;cursor:pointer;color:#EF4444;font-size:12px;font-weight:600;border:none;background:none;width:100%;transition:background .15s;margin-top:4px;}
+#sidebar.expanded .logout-btn{justify-content:flex-start;padding:8px 8px;}
+.logout-btn:hover{background:#1A1010;}
+.toggle-btn{position:fixed;left:calc(var(--sb) - 1px);top:14px;width:18px;height:24px;background:#0A0A0A;border:1px solid #2A2A2A;border-left:none;border-radius:0 6px 6px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:101;transition:left .2s ease;}
+.toggle-btn.open{left:199px;}
+.toggle-arrow{color:#4B5563;font-size:11px;transition:transform .2s;}
+.toggle-btn.open .toggle-arrow{transform:scaleX(-1);}
+
+/* ══ MAIN ══ */
+#main{margin-left:var(--sb);flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .2s ease;}
+#main.expanded{margin-left:200px;}
+.section{display:none;padding:22px 26px;}
+.section.active{display:block;}
+
+/* ══ HOME ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:18px 20px;}
+.stat-num{font-size:30px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;}
+.stat-lbl{font-size:10px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+.chart-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:18px 20px;}
+.chart-title{font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.09em;margin-bottom:14px;font-family:var(--mono);}
+.bar-wrap{display:flex;flex-direction:column;gap:9px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{width:80px;color:#374151;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;background:#F3F4F6;border-radius:4px;height:9px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s;}
+.bar-val{width:24px;text-align:right;font-size:11px;color:#6B7280;font-family:var(--mono);}
+.donut-wrap{display:flex;align-items:center;gap:18px;}
+.donut-legend{display:flex;flex-direction:column;gap:7px;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:#374151;}
+.legend-dot2{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* ══ SETTINGS ══ */
+.settings-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:20px 22px;margin-bottom:18px;}
+.settings-card h3{font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;font-family:var(--mono);}
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.note-field label{display:block;font-size:10px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+.note-field input,.note-field textarea{width:100%;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;color:#111;outline:none;resize:vertical;}
+.note-field input:focus,.note-field textarea:focus{border-color:#2563EB;background:#fff;}
+
+/* ══ REPAIRS ══ */
+.repairs-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+#search-wrap{position:relative;flex:1;min-width:180px;max-width:300px;}
+#search-wrap input{padding-left:28px;background:#F9FAFB;font-size:12px;}
+.s-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#9CA3AF;font-size:13px;pointer-events:none;}
+.filter-pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid #E5E7EB;background:#fff;color:#6B7280;cursor:pointer;}
+.pill.p-all{background:#111;color:#fff;border-color:#111;}
+.pill.p-da{background:#FEF3C7;color:#92400E;border-color:#FDE68A;}
+.pill.p-in{background:#DBEAFE;color:#1E40AF;border-color:#BFDBFE;}
+.pill.p-pr{background:#D1FAE5;color:#065F46;border-color:#A7F3D0;}
+.pill.p-co{background:#F3F4F6;color:#6B7280;border-color:#E5E7EB;}
+.pill.p-an{background:#FEE2E2;color:#991B1B;border-color:#FECACA;}
+
+/* ══ TABLE ══ */
+.table-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;}
+.tbl{width:100%;border-collapse:collapse;min-width:980px;}
+.tbl th{padding:9px 11px;text-align:left;font-size:9px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;font-family:var(--mono);background:#F9FAFB;border-bottom:1px solid #E5E7EB;}
+.tbl td{padding:10px 11px;font-size:12px;border-bottom:1px solid #F3F4F6;vertical-align:middle;}
+.row-normal:hover{background:#F9FAFB;cursor:pointer;}
+.row-urgent{background:#FFFBEB;border-left:3px solid #F59E0B;}
+.row-urgent:hover{background:#FEF3C7;cursor:pointer;}
+.row-in{background:#EFF6FF;border-left:3px solid #3B82F6;}
+.row-in:hover{background:#DBEAFE;cursor:pointer;}
+.row-done{background:#F0FDF4;border-left:3px solid #10B981;}
+.row-done:hover{background:#D1FAE5;cursor:pointer;}
+.row-normal{border-left:3px solid transparent;}
+.badge{display:inline-block;padding:1px 7px;border-radius:3px;font-size:10px;font-weight:700;}
+.badge-brand{background:#F3F4F6;color:#374151;font-family:var(--mono);}
+.badge-model{background:#EFF6FF;color:#1D4ED8;}
+.badge-svc{background:#E0F2FE;color:#0369A1;margin:1px 2px 1px 0;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:500;display:inline-block;}
+.status-sel{border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;border:1px solid;outline:none;cursor:pointer;font-family:inherit;}
+.dot-urgent{width:7px;height:7px;border-radius:50%;background:#F59E0B;display:inline-block;}
+.mono-sm{font-family:var(--mono);font-size:10px;color:#374151;}
+.pager{padding:10px 14px;border-top:1px solid #F3F4F6;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#6B7280;}
+.pager-btns{display:flex;gap:3px;}
+.pg-btn{background:transparent;border:1px solid #E5E7EB;border-radius:4px;padding:4px 8px;font-size:12px;color:#374151;cursor:pointer;font-family:inherit;}
+.pg-btn.active{background:#111;color:#fff;border-color:#111;}
+.pg-btn:disabled{color:#D1D5DB;cursor:not-allowed;}
+
+/* ══ BUTTONS ══ */
+.btn{border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-dark{background:#111;color:#fff;}
+.btn-blue{background:#2563EB;color:#fff;}
+.btn-ghost{background:#fff;color:#374151;border:1px solid #D1D5DB;}
+.btn-skip{background:#F3F4F6;color:#374151;border:1px solid #D1D5DB;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em;border-radius:6px;padding:8px 18px;cursor:pointer;}
+.btn-danger{background:#DC2626;color:#fff;}
+.btn-green{background:#059669;color:#fff;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+input,select,textarea{font-family:inherit;font-size:13px;color:#111;background:#fff;border:1px solid #D1D5DB;border-radius:6px;padding:8px 11px;outline:none;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:#2563EB;}
+textarea{resize:vertical;}
+
+/* ══ OVERLAY ══ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;overflow-y:auto;padding:24px 16px;}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:1200px;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+.modal-sm{max-width:520px;}
+.modal-head{padding:16px 24px;border-bottom:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center;}
+.modal-body{padding:22px 24px;}
+.modal-foot{padding:14px 24px;border-top:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.close-btn{background:none;border:none;font-size:22px;color:#9CA3AF;line-height:1;cursor:pointer;}
+
+/* ══ STEPPER — horizontal ══ */
+.stepper{display:flex;flex-direction:row;align-items:flex-start;gap:0;flex-wrap:nowrap;}
+.step-item{display:inline-flex;flex-direction:row;align-items:center;}
+.step-col{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
+.step-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono);flex-shrink:0;}
+.step-circle.s-active{background:#111;color:#00D4FF;border:2px solid #00D4FF;}
+.step-circle.s-done{background:#D1FAE5;color:#065F46;border:2px solid #A7F3D0;}
+.step-circle.s-idle{background:#F3F4F6;color:#9CA3AF;border:2px solid #E5E7EB;}
+.step-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;line-height:1;}
+.step-lbl.s-active{color:#111;}
+.step-lbl.s-idle{color:#9CA3AF;}
+.step-conn{width:36px;height:1px;background:#E5E7EB;flex-shrink:0;margin:0 6px;margin-top:-14px;}
+
+/* ══ FORM LAYOUT ══ */
+.form-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+.price-tbl td{padding:5px 7px;border-top:1px solid #F3F4F6;color:#111;vertical-align:middle;word-break:break-word;}
+.price-tbl input{padding:3px 6px;font-size:11px;border-radius:4px;border:1px solid #E5E7EB;background:#fff;width:100%;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.span2{grid-column:1/-1;}
+label.lbl{display:block;font-size:10px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.sec-title{font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #F3F4F6;font-family:var(--mono);}
+
+/* ══ PRICE PANEL ══ */
+.price-panel{border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;}
+.price-head{padding:10px 12px;background:#F9FAFB;border-bottom:1px solid #E5E7EB;}
+.price-tbl{width:100%;border-collapse:collapse;font-size:11px;}
+.price-tbl th{padding:5px 7px;font-size:9px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.07em;text-align:left;background:#F9FAFB;}
+.price-tbl input:focus{border-color:#2563EB;}
+.price-total{padding:9px 12px;border-top:2px solid #111;display:flex;justify-content:space-between;font-weight:700;font-size:14px;}
+.deposit-area{padding:10px 12px;border-top:1px solid #E5E7EB;background:#FFFBF5;}
+.subtotal-row{padding:7px 10px;border-top:1px solid #E5E7EB;display:flex;justify-content:space-between;font-size:12px;}
+
+/* ══ CUSTOMER ══ */
+.cust-results{border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;max-height:180px;overflow-y:auto;margin-bottom:12px;}
+.cust-row{padding:10px 14px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.cust-row:hover{background:#F0F9FF;}
+
+/* ══ PATTERN ══ */
+.pattern-wrap{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:14px;display:inline-block;}
+
+/* ══ LOGIN ══ */
+#login-screen{position:fixed;inset:0;background:#0A0A0A;display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-card{background:#fff;border-radius:12px;padding:44px 40px;width:360px;box-shadow:0 24px 64px rgba(0,0,0,.5);}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:20px;right:20px;background:#111;color:#fff;padding:10px 18px;border-radius:6px;font-size:12px;font-weight:600;z-index:9999;font-family:var(--mono);display:none;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+
+/* ══ PAGE TITLE ══ */
+.page-header{margin-bottom:20px;}
+.page-header h1{font-family:var(--mono);font-size:18px;font-weight:700;color:#111;}
+.page-header p{font-size:12px;color:#9CA3AF;margin-top:3px;}
+
+/* ══ MOBILE BOTTOM NAV ══ */
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:#0A0A0A;border-top:1px solid #1A1A1A;z-index:100;flex-direction:row;align-items:stretch;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#6B7280;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;border:none;background:none;padding:0;transition:color .15s;}
+.bnav-item.active{color:#00D4FF;}
+.bnav-item svg{width:20px;height:20px;}
+
+/* ══ MOBILE REPAIR CARDS ══ */
+.repair-cards{display:none;flex-direction:column;gap:10px;}
+.repair-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px 16px;cursor:pointer;transition:background .1s;border-left:4px solid transparent;}
+.repair-card.rc-urgent{background:#FFFBEB;border-left-color:#F59E0B;}
+.repair-card.rc-in{background:#EFF6FF;border-left-color:#3B82F6;}
+.repair-card.rc-done{background:#F0FDF4;border-left-color:#10B981;}
+.repair-card:active{opacity:.85;}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.rc-name{font-size:15px;font-weight:700;color:#111;}
+.rc-id{font-size:10px;color:#9CA3AF;font-family:var(--mono);margin-top:2px;}
+.rc-info{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.rc-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;}
+.rc-total{font-size:14px;font-weight:700;color:#111;}
+.rc-status-sel{border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;border:1px solid;outline:none;cursor:pointer;font-family:inherit;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  /* hide desktop sidebar and toggle */
+  #sidebar,#toggle-btn{display:none!important;}
+  /* show bottom nav */
+  #bottom-nav{display:flex;}
+  /* main fills screen, pb for bottom nav */
+  #main{margin-left:0!important;padding-bottom:58px;}
+  /* section padding */
+  .section{padding:16px 14px;}
+  /* login card full width */
+  .login-card{width:calc(100vw - 32px);padding:32px 24px;}
+  /* stats 2x2 grid */
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{padding:14px 16px;}
+  .stat-num{font-size:24px;}
+  /* charts stack */
+  .chart-row{grid-template-columns:1fr;gap:10px;}
+  /* notes grid single col */
+  .notes-grid{grid-template-columns:1fr;}
+  /* settings card padding */
+  .settings-card{padding:16px;}
+  /* repairs toolbar wrap */
+  .repairs-toolbar{gap:8px;}
+  #search-wrap{max-width:100%;flex:1 1 100%;}
+  .filter-pills{flex:1 1 100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;}
+  .pill{white-space:nowrap;flex-shrink:0;}
+  /* hide desktop table, show cards */
+  .table-card{display:none;}
+  .repair-cards{display:flex;}
+  /* overlay full screen */
+  .overlay{padding:0;}
+  .overlay.open{align-items:flex-end;}
+  .modal{border-radius:16px 16px 0 0;max-width:100%;max-height:92vh;overflow-y:auto;}
+  .modal-sm{max-width:100%;}
+  /* form layout single col on mobile */
+  .form-layout{grid-template-columns:1fr;}
+  /* grid2 single col on small */
+  .grid2{grid-template-columns:1fr;}
+  .span2{grid-column:1;}
+  /* bigger touch targets */
+  input,select,textarea{font-size:16px;padding:10px 12px;}/* prevent zoom on iOS */
+  .btn{padding:12px 20px;font-size:14px;}
+  .btn-sm{padding:10px 16px;font-size:13px;}
+  /* modal body padding */
+  .modal-body{padding:16px;}
+  .modal-head{padding:14px 16px;}
+  .modal-foot{padding:12px 16px;}
+  /* page header */
+  .page-header h1{font-size:16px;}
+  /* toast bottom above nav */
+  #toast{bottom:66px;right:12px;left:12px;text-align:center;}
+  /* donut wrap stack */
+  .donut-wrap{flex-direction:column;align-items:flex-start;gap:12px;}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:30px;">
+      <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:10px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="1" width="14" height="22" rx="3" stroke="#111" stroke-width="1.5"/><line x1="9" y1="20" x2="15" y2="20" stroke="#00D4FF" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="8" x2="14" y2="12" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="8" x2="10" y2="12" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span style="font-family:var(--mono);font-weight:700;font-size:18px;"><span style="color:#00D4FF;">DR.</span>PHONE</span>
+      </div>
+      <div style="font-size:10px;color:#9CA3AF;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);" id="login-sub">Gestione Riparazioni</div>
+    </div>
+    <div style="margin-bottom:12px;"><label class="lbl" id="l-lbl-user">Utente</label><input id="l-user" placeholder="es. milano" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div style="margin-bottom:18px;"><label class="lbl" id="l-lbl-pass">Password</label><input id="l-pass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div id="l-err" style="color:#DC2626;font-size:12px;margin-bottom:10px;text-align:center;display:none;">Credenziali non valide.</div>
+    <button class="btn btn-dark" style="width:100%;padding:11px;font-size:14px;" onclick="doLogin()" id="l-btn">Accedi</button>
+    <div style="margin-top:18px;font-size:10px;color:#D1D5DB;text-align:center;line-height:2;font-family:var(--mono);">romaNord · romaSud · milano · napoli · torino<br>password: 1234</div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div id="bottom-nav">
+  <button class="bnav-item active" onclick="showSection('home',this);syncBottomNav('home')" data-sec="home">
+    <svg fill="none" viewBox="0 0 24 24"><path d="M3 12L12 3l9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="bnav-home">Home</span>
+  </button>
+  <button class="bnav-item" onclick="showSection('repairs',this);syncBottomNav('repairs')" data-sec="repairs">
+    <svg fill="none" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 010 1.4L7.4 15a1 1 0 01-.7.3H4v-2.7a1 1 0 01.3-.7l7.3-7.3a1 1 0 011.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 8.5l3 3M19 21H5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="bnav-repairs">Riparazioni</span>
+  </button>
+  <button class="bnav-item" onclick="showSection('settings',this);syncBottomNav('settings')" data-sec="settings">
+    <svg fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06-.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8"/></svg>
+    <span id="bnav-settings">Impostazioni</span>
+  </button>
+  <button class="bnav-item" onclick="doLogout()" style="color:#EF4444;">
+    <svg fill="none" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="bnav-logout">Esci</span>
+  </button>
+</div>
+
+<div id="app-wrap" style="display:none;width:100%;">
+
+  <!-- TOGGLE BTN -->
+  <button class="toggle-btn" id="toggle-btn" onclick="toggleSidebar()"><span class="toggle-arrow">›</span></button>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="logo-area">
+      <svg class="logo-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="1" width="14" height="22" rx="3" stroke="#fff" stroke-width="1.5"/><line x1="9" y1="20" x2="15" y2="20" stroke="#00D4FF" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="8" x2="14" y2="12" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="8" x2="10" y2="12" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div class="logo-text-sb"><span class="logo-acc">DR.</span><span class="logo-wh">PHONE</span><div class="store-lbl" id="sidebar-store"></div></div>
+    </div>
+    <nav id="sidebar-nav">
+      <div class="nav-item active" onclick="showSection('home',this)" title="Home">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24"><path d="M3 12L12 3l9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label" id="nav-home">Home</span>
+      </div>
+      <div class="nav-item" onclick="showSection('repairs',this)" title="Riparazioni">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 010 1.4L7.4 15a1 1 0 01-.7.3H4v-2.7a1 1 0 01.3-.7l7.3-7.3a1 1 0 011.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 8.5l3 3M19 21H5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label" id="nav-repairs">Riparazioni</span>
+      </div>
+      <div class="nav-item" onclick="showSection('settings',this)" title="Impostazioni">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="nav-label" id="nav-settings">Impostazioni</span>
+      </div>
+    </nav>
+    <div class="bottom">
+      <div class="lang-wrap">
+        <button class="lang-btn active-lang" id="lang-it" onclick="setLang('it')" title="Italiano">🇮🇹 <span class="lang-label">Italiano</span></button>
+        <button class="lang-btn" id="lang-zh" onclick="setLang('zh')" title="中文">🇨🇳 <span class="lang-label">中文</span></button>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Esci" id="logout-btn">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label" id="nav-logout">Esci</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- HOME -->
+    <div class="section active" id="sec-home">
+      <div class="page-header"><h1 id="h-title">Dashboard</h1><p id="h-sub">Panoramica riparazioni</p></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="s-total" style="color:#111;">0</div><div class="stat-lbl" id="s-total-lbl">Totale</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-da" style="color:#F59E0B;">0</div><div class="stat-lbl" id="s-da-lbl">Da iniziare</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-in" style="color:#3B82F6;">0</div><div class="stat-lbl" id="s-in-lbl">In lavorazione</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-pr" style="color:#10B981;">0</div><div class="stat-lbl" id="s-pr-lbl">Pronte</div></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-card"><div class="chart-title" id="chart-brand-title">Riparazioni per marca</div><div class="bar-wrap" id="chart-brands"></div></div>
+        <div class="chart-card"><div class="chart-title" id="chart-status-title">Distribuzione stati</div><div class="donut-wrap"><canvas id="donut-canvas" width="110" height="110"></canvas><div class="donut-legend" id="donut-legend"></div></div></div>
+      </div>
+    </div>
+
+    <!-- REPAIRS -->
+    <div class="section" id="sec-repairs">
+      <div class="page-header"><h1 id="rep-title">Riparazioni</h1></div>
+      <div class="repairs-toolbar">
+        <button class="btn btn-dark btn-sm" onclick="openNew()">+ <span id="btn-new-lbl">Nuovo ordine</span></button>
+        <div id="search-wrap"><span class="s-icon">⌕</span><input id="search-inp" oninput="renderTable()"/></div>
+        <div class="filter-pills" id="pills"></div>
+      </div>
+      <div class="table-card">
+        <div style="overflow-x:auto;"><table class="tbl"><thead><tr id="tbl-head"></tr></thead><tbody id="tbl-body"></tbody></table></div>
+        <div class="pager"><span id="pager-info" style="font-family:var(--mono);"></span><div class="pager-btns" id="pager-btns"></div></div>
+      </div>
+      <!-- MOBILE CARDS -->
+      <div class="repair-cards" id="repair-cards"></div>
+      <div style="margin-top:10px;display:flex;gap:14px;font-size:11px;color:#9CA3AF;font-family:var(--mono);">
+        <span>🟡 <span id="leg-da">Da iniziare</span></span>
+        <span>🔵 <span id="leg-in">In lavorazione</span></span>
+        <span>🟢 <span id="leg-pr">Pronto</span></span>
+        <span id="leg-click">· Clicca per modificare</span>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="section" id="sec-settings">
+      <div class="page-header"><h1 id="settings-title">Impostazioni</h1><p id="settings-sub">Configurazione negozio e stampa</p></div>
+
+      <!-- SHOP INFO -->
+      <div class="settings-card">
+        <h3 id="shop-info-title">Informazioni negozio</h3>
+        <div class="notes-grid">
+          <div class="note-field"><label id="si1-lbl">Nome negozio</label><input id="si-name" placeholder="Doctor Phone Milano"/></div>
+          <div class="note-field"><label id="si2-lbl">Numero di telefono</label><input id="si-phone" placeholder="+39 02 1234567"/></div>
+          <div class="note-field"><label id="si3-lbl">Indirizzo</label><input id="si-address" placeholder="Via Roma 1"/></div>
+          <div class="note-field"><label id="si4-lbl">CAP / Città</label><input id="si-city" placeholder="20141 Milano"/></div>
+        </div>
+        <button class="btn btn-dark btn-sm" style="margin-top:14px;" onclick="saveShopInfo()" id="shop-save-btn">Salva</button>
+      </div>
+
+      <!-- PRINT NOTES -->
+      <div class="settings-card">
+        <h3 id="notes-title">Testo stampato sugli ordini</h3>
+        <p style="font-size:11px;color:#9CA3AF;margin-bottom:12px;" id="notes-desc">Questo testo viene incluso automaticamente in fondo ad ogni stampa.</p>
+        <div class="note-field">
+          <textarea id="nf-custom" rows="6" placeholder="Es. LA GARANZIA NON COPRE le riparazioni su PC e cellulari bagnati dall'acqua...&#10;Il ritiro deve avvenire entro 30 giorni..."></textarea>
+        </div>
+        <button class="btn btn-dark btn-sm" style="margin-top:12px;" onclick="saveNotes()" id="notes-save-btn">Salva</button>
+      </div>
+
+      <!-- PRINT PREVIEW BUTTON -->
+      <div style="margin-top:4px;">
+        <button class="btn btn-ghost btn-sm" onclick="previewReceipt()">👁 Anteprima stampa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 1 OVERLAY -->
+<div class="overlay" id="ov-step1">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div id="stepper1"></div>
+      <button class="close-btn" onclick="closeAll()">×</button>
+    </div>
+    <div class="modal-body">
+      <h2 style="font-family:var(--mono);font-size:17px;font-weight:700;margin-bottom:18px;" id="step1-title">Seleziona cliente</h2>
+      <div style="position:relative;margin-bottom:10px;">
+        <input id="cust-search" oninput="searchCustomers()" style="padding-left:30px;background:#F9FAFB;"/>
+        <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#9CA3AF;">⌕</span>
+      </div>
+      <div id="cust-results" class="cust-results" style="display:none;"></div>
+      <div id="cust-nores" style="font-size:12px;color:#9CA3AF;margin-bottom:10px;display:none;"></div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="btn-skip" onclick="skipAnon()" id="skip-btn">SKIP</button>
+        <button class="btn btn-blue" onclick="skipToNew()">+ <span id="newcli-lbl">Nuovo cliente</span></button>
+      </div>
+      <div style="margin-top:16px;text-align:right;">
+        <button onclick="closeAll()" style="background:none;border:none;color:#9CA3AF;font-size:12px;cursor:pointer;" id="cancel-btn1">Annulla</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 / EDIT OVERLAY -->
+<div class="overlay" id="ov-step2">
+  <div class="modal">
+    <div class="modal-head">
+      <div id="stepper2"></div>
+      <button class="close-btn" onclick="closeAll()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sec-title" id="sec-cli">Cliente</div>
+      <div id="cli-display" style="margin-bottom:18px;"></div>
+      <div class="form-layout">
+        <!-- LEFT -->
+        <div>
+          <div class="sec-title" id="sec-rep">Riparazione</div>
+          <div class="grid2">
+            <div><label class="lbl" id="lbl-status">Stato</label><select id="f-status"></select></div>
+            <div><label class="lbl" id="lbl-expected">Consegna prevista</label><input id="f-expected" type="datetime-local"/></div>
+            <div><label class="lbl" id="lbl-brand">Marca</label><select id="f-brand"></select></div>
+            <div><label class="lbl" id="lbl-model">Modello</label><input id="f-model" placeholder="iPhone 15 Pro"/></div>
+            <div><label class="lbl" id="lbl-imei">IMEI</label><input id="f-imei" placeholder="354123456789012"/></div>
+            <div><label class="lbl" id="lbl-lock">Blocco schermo</label>
+              <select id="f-locktype" onchange="updateLockUI()">
+                <option value="none" id="lock-none">Nessuno</option>
+                <option value="password" id="lock-pass">Password / PIN</option>
+                <option value="pattern" id="lock-pat">Pattern</option>
+              </select>
+            </div>
+            <div id="lock-password-wrap" class="span2" style="display:none;"><label class="lbl" id="lbl-pw">Password / PIN</label><input id="f-password" placeholder="es. 1234"/></div>
+            <div id="lock-pattern-wrap" class="span2" style="display:none;">
+              <label class="lbl" id="lbl-pattern">Pattern</label>
+              <div class="pattern-wrap">
+                <svg id="pattern-svg" width="170" height="170" style="cursor:crosshair;display:block;user-select:none;"></svg>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                  <span id="pattern-label" style="font-size:11px;color:#9CA3AF;font-family:var(--mono);">Disegna il pattern</span>
+                  <button onclick="clearPattern()" style="background:none;border:none;color:#9CA3AF;font-size:11px;display:none;cursor:pointer;" id="pattern-clear-btn">Cancella</button>
+                </div>
+              </div>
+            </div>
+            <div class="span2"><label class="lbl" id="lbl-notes">Commenti (stampati)</label><textarea id="f-notes" rows="2"></textarea></div>
+            <div class="span2"><label class="lbl" id="lbl-internal">Note interne</label><textarea id="f-internal" rows="2"></textarea></div>
+          </div>
+        </div>
+        <!-- RIGHT -->
+        <div>
+          <div class="sec-title" id="sec-price">Prezzo totale</div>
+          <div class="price-panel">
+            <div class="price-head">
+              <div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:var(--mono);" id="lbl-additem">Aggiungi voce</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <input id="item-name" style="font-size:12px;" placeholder="Servizio / prodotto" onkeydown="if(event.key==='Enter')addItem()"/>
+                <div style="display:flex;gap:5px;">
+                  <input id="item-qty" type="number" min="1" value="1" style="width:50px;text-align:center;font-size:12px;"/>
+                  <input id="item-price" type="number" placeholder="€" style="flex:1;font-size:12px;" onkeydown="if(event.key==='Enter')addItem()"/>
+                  <button class="btn btn-blue" onclick="addItem()" style="flex-shrink:0;font-size:16px;padding:5px 11px;border-radius:5px;">+</button>
+                </div>
+              </div>
+            </div>
+            <table class="price-tbl">
+              <thead><tr><th id="pt-name">Voce</th><th>Q</th><th>€</th><th>Tot</th><th></th></tr></thead>
+              <tbody id="items-body"></tbody>
+            </table>
+            <div id="subtotal-row" class="subtotal-row" style="display:none;"><span id="lbl-sub">Subtotale</span><span id="subtotal-val" style="font-weight:700;"></span></div>
+            <div class="deposit-area">
+              <label class="lbl" style="margin-bottom:5px;" id="lbl-deposit">Acconto (€)</label>
+              <input id="f-deposit" type="number" placeholder="0.00" style="font-size:12px;" oninput="renderDeposit()"/>
+              <div id="remaining-row" style="margin-top:6px;font-size:11px;color:#6B7280;display:none;justify-content:space-between;">
+                <span id="lbl-rem">Rimanente</span><span id="remaining-val" style="font-weight:700;"></span>
+              </div>
+            </div>
+            <div id="total-row" class="price-total" style="display:none;"><span id="lbl-total">Totale</span><span id="total-val"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div id="foot-left" style="display:flex;gap:8px;align-items:center;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="closeAll()" id="cancel-btn2">Annulla</button>
+        <button class="btn btn-dark btn-sm" id="save-btn" onclick="saveRepair()">Salva ordine</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────
+const STORES=[
+  {id:"roma-nord",name:"Doctor Phone Roma Nord",user:"romaNord",pass:"1234"},
+  {id:"roma-sud", name:"Doctor Phone Roma Sud", user:"romaSud", pass:"1234"},
+  {id:"milano",   name:"Doctor Phone Milano",   user:"milano",  pass:"1234"},
+  {id:"napoli",   name:"Doctor Phone Napoli",   user:"napoli",  pass:"1234"},
+  {id:"torino",   name:"Doctor Phone Torino",   user:"torino",  pass:"1234"},
+];
+const STATUS_LIST=["Da iniziare","In lavorazione","Pronto","Consegnato","Annullato"];
+const STATUS_STYLE={
+  "Da iniziare":   {bg:"#FEF3C7",color:"#92400E",border:"#FDE68A"},
+  "In lavorazione":{bg:"#DBEAFE",color:"#1E40AF",border:"#BFDBFE"},
+  "Pronto":        {bg:"#D1FAE5",color:"#065F46",border:"#A7F3D0"},
+  "Consegnato":    {bg:"#F3F4F6",color:"#6B7280",border:"#E5E7EB"},
+  "Annullato":     {bg:"#FEE2E2",color:"#991B1B",border:"#FECACA"},
+};
+const BRANDS=["","Apple","Samsung","Xiaomi","Huawei","Asus","Oppo","OnePlus","Google","Sony","Nokia","Motorola","Altro"];
+const BRAND_COLORS=["#6366F1","#F59E0B","#EF4444","#10B981","#3B82F6","#8B5CF6","#EC4899","#14B8A6","#F97316","#06B6D4"];
+
+let currentStore=null,repairs=[],customers=[],filterStatus="Tutti",currentPage=1;
+let editId=null,formItems=[],selCli=null,newCliMode=false,patternSeq=[],patternDrawing=false;
+let currentLang="it",sidebarOpen=false;
+const PER_PAGE=30;
+const $=id=>document.getElementById(id);
+const nowStr=()=>{const d=new Date();return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});};
+const genId=()=>Math.floor(1770000000+Math.random()*9999999).toString();
+const loadLS=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??fb;}catch{return fb;}};
+const saveLS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600);}
+
+// ── SIDEBAR TOGGLE ────────────────────────────────────────────────────
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  $("sidebar").classList.toggle("expanded",sidebarOpen);
+  $("main").classList.toggle("expanded",sidebarOpen);
+  $("toggle-btn").classList.toggle("open",sidebarOpen);
+}
+
+// ── TRANSLATIONS ──────────────────────────────────────────────────────
+const T={
+  it:{
+    login_sub:"Gestione Riparazioni",login_user:"Utente",login_pass:"Password",login_btn:"Accedi",login_err:"Credenziali non valide.",
+    nav_home:"Home",nav_repairs:"Riparazioni",nav_settings:"Impostazioni",nav_logout:"Esci",
+    h_title:"Dashboard",h_sub:"Panoramica riparazioni",
+    s_total:"Totale",s_da:"Da iniziare",s_in:"In lavorazione",s_pr:"Pronte",
+    chart_brand:"Riparazioni per marca",chart_status:"Distribuzione stati",
+    settings_title:"Impostazioni",settings_sub:"Configurazione negozio e stampa",
+    shop_info:"Informazioni negozio",si_name:"Nome negozio",si_phone:"Telefono",si_address:"Indirizzo",si_city:"CAP / Città",
+    notes_title:"Testo stampato sugli ordini",notes_desc:"Questi testi vengono inclusi automaticamente nella stampa di ogni ordine.",
+    nf1:"Termini e condizioni",nf2:"Garanzia",nf3:"Note aggiuntive",nf4:"Contatti negozio",notes_save:"Salva",
+    rep_title:"Riparazioni",btn_new:"Nuovo ordine",search_ph:"Cerca ID, cliente, modello...",
+    th_num:"Num.",th_cli:"Cliente",th_tel:"Telefono",th_brand:"Marca/Modello",th_svc:"Servizi",th_reg:"Registrato",th_exp:"Consegna",th_tot:"Totale",th_acc:"Acconto",th_st:"Stato",
+    leg_da:"Da iniziare",leg_in:"In lavorazione",leg_pr:"Pronto",leg_click:"· Clicca per modificare",
+    step1_title:"Seleziona cliente",skip_btn:"SKIP",newcli_lbl:"Nuovo cliente",cancel:"Annulla",
+    sec_cli:"Cliente",sec_rep:"Riparazione",sec_price:"Prezzo totale",
+    lbl_status:"Stato",lbl_expected:"Consegna prevista",lbl_brand:"Marca",lbl_model:"Modello",
+    lbl_imei:"IMEI",lbl_lock:"Blocco schermo",lock_none:"Nessuno",lock_pass:"Password / PIN",lock_pat:"Pattern",
+    lbl_pw:"Password / PIN",lbl_pattern:"Pattern",lbl_notes:"Commenti (stampati)",lbl_internal:"Note interne",
+    lbl_additem:"Aggiungi voce",pt_name:"Voce",lbl_sub:"Subtotale",lbl_deposit:"Acconto (€)",lbl_rem:"Rimanente",lbl_total:"Totale",
+    save_order:"Salva ordine",save_edit:"Salva modifiche",back:"← Indietro",del_order:"Elimina ordine",print_btn:"Stampa",
+    anonimo:"Cliente anonimo",cambia:"Cambia",seleziona:"Seleziona →",nessun_cli:"Nessun cliente trovato",
+    confirm_del:"Eliminare questo ordine?",saved:"Ordine registrato",updated:"Ordine aggiornato",deleted:"Ordine eliminato",notes_saved:"Salvato",
+    print_order:"ORDINE DI RIPARAZIONE",print_date:"Data",print_cli:"Cliente",print_tel:"Telefono",
+    print_brand:"Marca/Modello",print_svc:"Servizi",print_exp:"Consegna prevista",
+    print_total:"Totale",print_deposit:"Acconto",print_rem:"Rimanente",print_sign:"Firma cliente",print_sign2:"Firma negozio",anon_cli:"—"
+  },
+  zh:{
+    login_sub:"维修管理系统",login_user:"用户名",login_pass:"密码",login_btn:"登录",login_err:"凭据无效。",
+    nav_home:"主页",nav_repairs:"维修",nav_settings:"设置",nav_logout:"退出",
+    h_title:"仪表盘",h_sub:"维修概览",
+    s_total:"总计",s_da:"待开始",s_in:"维修中",s_pr:"已完成",
+    chart_brand:"按品牌统计",chart_status:"状态分布",
+    settings_title:"设置",settings_sub:"店铺配置与打印设置",
+    shop_info:"店铺信息",si_name:"店铺名称",si_phone:"电话",si_address:"地址",si_city:"邮编 / 城市",
+    notes_title:"打印文本",notes_desc:"此文本将自动包含在每个订单的打印中。",
+    nf1:"条款",nf2:"保修",nf3:"附加说明",nf4:"联系方式",notes_save:"保存",
+    rep_title:"维修",btn_new:"新建订单",search_ph:"搜索...",
+    th_num:"订单号",th_cli:"客户",th_tel:"电话",th_brand:"品牌/型号",th_svc:"服务",th_reg:"登记时间",th_exp:"预计完成",th_tot:"总价",th_acc:"预付款",th_st:"状态",
+    leg_da:"待开始",leg_in:"维修中",leg_pr:"已完成",leg_click:"· 点击行编辑",
+    step1_title:"选择客户",skip_btn:"跳过",newcli_lbl:"新客户",cancel:"取消",
+    sec_cli:"客户",sec_rep:"维修信息",sec_price:"价格",
+    lbl_status:"状态",lbl_expected:"预计完成时间",lbl_brand:"品牌",lbl_model:"型号",
+    lbl_imei:"IMEI",lbl_lock:"屏幕锁",lock_none:"无",lock_pass:"密码/PIN",lock_pat:"图案",
+    lbl_pw:"密码/PIN",lbl_pattern:"图案",lbl_notes:"备注（打印）",lbl_internal:"内部备注",
+    lbl_additem:"添加项目",pt_name:"项目",lbl_sub:"小计",lbl_deposit:"预付款 (€)",lbl_rem:"剩余",lbl_total:"总计",
+    save_order:"保存订单",save_edit:"保存修改",back:"← 返回",del_order:"删除订单",print_btn:"打印",
+    anonimo:"匿名客户",cambia:"更改",seleziona:"选择 →",nessun_cli:"未找到客户",
+    confirm_del:"删除此订单？",saved:"订单已登记",updated:"订单已更新",deleted:"订单已删除",notes_saved:"已保存",
+    print_order:"维修订单",print_date:"日期",print_cli:"客户",print_tel:"电话",
+    print_brand:"品牌/型号",print_svc:"服务",print_exp:"预计完成",
+    print_total:"总价",print_deposit:"预付款",print_rem:"剩余",print_sign:"客户签名",print_sign2:"店员签名",anon_cli:"—"
+  }
+};
+const t=k=>(T[currentLang]||T.it)[k]||k;
+
+function setLang(lang){
+  currentLang=lang;saveLS("dp_lang",lang);
+  $("lang-it").classList.toggle("active-lang",lang==="it");
+  $("lang-zh").classList.toggle("active-lang",lang==="zh");
+  applyLang();
+}
+function applyLang(){
+  const map={
+    "login-sub":"login_sub","l-lbl-user":"login_user","l-lbl-pass":"login_pass","l-btn":"login_btn",
+    "nav-home":"nav_home","nav-repairs":"nav_repairs","nav-settings":"nav_settings","nav-logout":"nav_logout",
+    "bnav-home":"nav_home","bnav-repairs":"nav_repairs","bnav-settings":"nav_settings","bnav-logout":"nav_logout",
+    "h-title":"h_title","h-sub":"h_sub","s-total-lbl":"s_total","s-da-lbl":"s_da","s-in-lbl":"s_in","s-pr-lbl":"s_pr",
+    "chart-brand-title":"chart_brand","chart-status-title":"chart_status",
+    "settings-title":"settings_title","settings-sub":"settings_sub",
+    "shop-info-title":"shop_info","si1-lbl":"si_name","si2-lbl":"si_phone","si3-lbl":"si_address","si4-lbl":"si_city","shop-save-btn":"notes_save",
+    "notes-title":"notes_title","notes-desc":"notes_desc","nf1-lbl":"nf1","nf2-lbl":"nf2","nf3-lbl":"nf3","nf4-lbl":"nf4","notes-save-btn":"notes_save",
+    "rep-title":"rep_title","btn-new-lbl":"btn_new",
+    "leg-da":"leg_da","leg-in":"leg_in","leg-pr":"leg_pr","leg-click":"leg_click",
+    "step1-title":"step1_title","skip-btn":"skip_btn","newcli-lbl":"newcli_lbl","cancel-btn1":"cancel","cancel-btn2":"cancel",
+    "sec-cli":"sec_cli","sec-rep":"sec_rep","sec-price":"sec_price",
+    "lbl-status":"lbl_status","lbl-expected":"lbl_expected","lbl-brand":"lbl_brand","lbl-model":"lbl_model",
+    "lbl-imei":"lbl_imei","lbl-lock":"lbl_lock","lock-none":"lock_none","lock-pass":"lock_pass","lock-pat":"lock_pat",
+    "lbl-pw":"lbl_pw","lbl-pattern":"lbl_pattern","lbl-notes":"lbl_notes","lbl-internal":"lbl_internal",
+    "lbl-additem":"lbl_additem","pt-name":"pt_name","lbl-sub":"lbl_sub","lbl-deposit":"lbl_deposit","lbl-rem":"lbl_rem","lbl-total":"lbl_total",
+    "logout-btn":"nav_logout"
+  };
+  Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el)el.textContent=t(key);});
+  const si=$("search-inp");if(si)si.placeholder=t("search_ph");
+  if(currentStore){buildPills();renderTableHead();renderTable();renderHomeStats();}
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────
+function doLogin(){
+  const u=$("l-user").value.trim(),p=$("l-pass").value.trim();
+  const s=STORES.find(x=>x.user===u&&x.pass===p);
+  if(!s){$("l-err").style.display="block";return;}
+  currentStore=s;
+  repairs=loadLS("dp_rep_"+s.id,[]);
+  customers=loadLS("dp_cli_"+s.id,[]);
+  loadNotes();
+  $("login-screen").style.display="none";
+  $("app-wrap").style.display="flex";
+  $("sidebar-store").textContent=s.name.replace("Doctor Phone ","");
+  buildSelects();buildPills();renderTableHead();renderTable();renderHomeStats();
+  applyLang();
+}
+function doLogout(){currentStore=null;$("app-wrap").style.display="none";$("login-screen").style.display="flex";$("l-user").value="";$("l-pass").value="";$("l-err").style.display="none";}
+function persist(){saveLS("dp_rep_"+currentStore.id,repairs);saveLS("dp_cli_"+currentStore.id,customers);}
+
+// ── NOTES ─────────────────────────────────────────────────────────────
+function loadNotes(){const n=loadLS("dp_notes_"+currentStore.id,{});$("nf-custom").value=n.customText||"";loadShopInfo();}
+function saveNotes(){saveLS("dp_notes_"+currentStore.id,{customText:$("nf-custom").value});toast(t("notes_saved"));}
+function getNotes(){return loadLS("dp_notes_"+currentStore.id,{});}
+function loadShopInfo(){const s=loadLS("dp_shop_"+currentStore.id,{});$("si-name").value=s.name||"";$("si-phone").value=s.phone||"";$("si-address").value=s.address||"";$("si-city").value=s.city||"";}
+function saveShopInfo(){saveLS("dp_shop_"+currentStore.id,{name:$("si-name").value,phone:$("si-phone").value,address:$("si-address").value,city:$("si-city").value});toast(t("notes_saved"));}
+function getShopInfo(){return loadLS("dp_shop_"+currentStore.id,{});}
+
+// ── SECTION NAV ───────────────────────────────────────────────────────
+function showSection(sec,el){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  $("sec-"+sec).classList.add("active");if(el)el.classList.add("active");
+  syncBottomNav(sec);
+  if(sec==="home")renderHomeStats();
+}
+
+// ── HOME STATS ────────────────────────────────────────────────────────
+function renderHomeStats(){
+  $("s-total").textContent=repairs.length;
+  $("s-da").textContent=repairs.filter(r=>r.status==="Da iniziare").length;
+  $("s-in").textContent=repairs.filter(r=>r.status==="In lavorazione").length;
+  $("s-pr").textContent=repairs.filter(r=>r.status==="Pronto").length;
+  renderBrandChart();renderDonut();
+}
+function renderBrandChart(){
+  const counts={};repairs.forEach(r=>{if(r.brand)counts[r.brand]=(counts[r.brand]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=sorted[0]?sorted[0][1]:1;
+  const wrap=$("chart-brands");wrap.innerHTML="";
+  if(!sorted.length){wrap.innerHTML='<div style="color:#D1D5DB;font-size:12px;text-align:center;padding:20px 0;">Nessun dato</div>';return;}
+  sorted.forEach(([brand,cnt],i)=>{
+    const pct=Math.round((cnt/max)*100);
+    const row=document.createElement("div");row.className="bar-row";
+    row.innerHTML=`<div class="bar-label">${brand}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${BRAND_COLORS[i%BRAND_COLORS.length]};"></div></div><div class="bar-val">${cnt}</div>`;
+    wrap.appendChild(row);
+  });
+}
+function renderDonut(){
+  const canvas=$("donut-canvas"),ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,110,110);
+  const counts=STATUS_LIST.map(s=>repairs.filter(r=>r.status===s).length);
+  const total=counts.reduce((a,b)=>a+b,0)||1;
+  const colors=["#F59E0B","#3B82F6","#10B981","#9CA3AF","#EF4444"];
+  let start=-Math.PI/2;
+  counts.forEach((c,i)=>{const slice=(c/total)*Math.PI*2;ctx.beginPath();ctx.moveTo(55,55);ctx.arc(55,55,48,start,start+slice);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();start+=slice;});
+  ctx.beginPath();ctx.arc(55,55,26,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+  ctx.fillStyle="#111";ctx.font="bold 14px 'JetBrains Mono',monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(repairs.length,55,55);
+  const legend=$("donut-legend");legend.innerHTML="";
+  STATUS_LIST.forEach((s,i)=>{const item=document.createElement("div");item.className="legend-item";item.innerHTML=`<div class="legend-dot2" style="background:${colors[i]};"></div><span>${s} (${counts[i]})</span>`;legend.appendChild(item);});
+}
+
+function syncBottomNav(sec){
+  document.querySelectorAll(".bnav-item").forEach(b=>b.classList.remove("active"));
+  const btn=document.querySelector(`.bnav-item[data-sec="${sec}"]`);
+  if(btn)btn.classList.add("active");
+}
+
+function renderCards(){
+  const wrap=$("repair-cards");if(!wrap)return;
+  const q=($("search-inp")?$("search-inp").value:"").toLowerCase();
+  const filtered=repairs.filter(r=>{
+    if(filterStatus!=="Tutti"&&r.status!==filterStatus)return false;
+    if(q)return r.id.includes(q)||(r.customerName||"").toLowerCase().includes(q)||(r.customerPhone||"").includes(q)||(r.model||"").toLowerCase().includes(q)||(r.brand||"").toLowerCase().includes(q);
+    return true;
+  }).slice(0,50);
+  wrap.innerHTML="";
+  if(!filtered.length){
+    wrap.innerHTML=`<div style="text-align:center;padding:40px;color:#9CA3AF;font-size:14px;">Nessun ordine</div>`;return;
+  }
+  filtered.forEach(r=>{
+    const sc=STATUS_STYLE[r.status]||STATUS_STYLE["Da iniziare"];
+    const urgent=r.status==="Da iniziare",inlav=r.status==="In lavorazione",done=r.status==="Pronto";
+    let cls="repair-card";
+    if(urgent)cls+=" rc-urgent";else if(inlav)cls+=" rc-in";else if(done)cls+=" rc-done";
+    const tot=(r.items||[]).reduce((s,x)=>s+x.qty*x.price,0);
+    const dep=parseFloat(r.deposit)||0;
+    const svcBadges=(r.items||[]).map(it=>`<span class="badge-svc">${it.name}</span>`).join("");
+    const card=document.createElement("div");card.className=cls;
+    card.innerHTML=`
+      <div class="rc-top">
+        <div>
+          <div class="rc-name">${r.customerName||'—'}</div>
+          <div class="rc-id">#${r.id}</div>
+        </div>
+        <select class="rc-status-sel" style="background:${sc.bg};color:${sc.color};border-color:${sc.border};"
+          onchange="changeStatus('${r.id}',this.value);renderCards();" onclick="event.stopPropagation()">
+          ${STATUS_LIST.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      ${r.brand||r.model?`<div style="margin-bottom:6px;">${badgesHtml(r.brand,r.model)}</div>`:''}
+      ${svcBadges?`<div class="rc-info">${svcBadges}</div>`:''}
+      ${r.customerPhone?`<div style="font-size:12px;color:#6B7280;">📞 ${r.customerPhone}</div>`:''}
+      <div class="rc-row">
+        <div style="font-size:11px;color:#9CA3AF;">${r.createdAt?r.createdAt.split(" ")[0]:""}</div>
+        <div class="rc-total">${tot>0?"€ "+tot.toFixed(2):"—"}</div>
+      </div>`;
+    card.addEventListener("click",()=>openEdit(r.id));
+    wrap.appendChild(card);
+  });
+}
+const PILL_CLS={"Tutti":"p-all","Da iniziare":"p-da","In lavorazione":"p-in","Pronto":"p-pr","Consegnato":"p-co","Annullato":"p-an"};
+function buildPills(){
+  const wrap=$("pills");if(!wrap)return;wrap.innerHTML="";
+  ["Tutti",...STATUS_LIST].forEach(s=>{
+    const b=document.createElement("button");b.className="pill";
+    const cnt=s==="Tutti"?repairs.length:repairs.filter(r=>r.status===s).length;
+    b.textContent=(s==="Tutti"?t("s_total"):s)+" ("+cnt+")";
+    if(s===filterStatus)b.classList.add(PILL_CLS[s]||"p-all");
+    b.onclick=()=>{filterStatus=s;currentPage=1;buildPills();renderTable();};
+    wrap.appendChild(b);
+  });
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────────
+function renderTableHead(){
+  const head=$("tbl-head");if(!head)return;
+  head.innerHTML="<th></th>"+[t("th_num"),t("th_cli"),t("th_tel"),t("th_brand"),t("th_svc"),t("th_reg"),t("th_exp"),t("th_tot"),t("th_acc"),t("th_st")].map(c=>`<th>${c}</th>`).join("");
+}
+function renderTable(){
+  const q=($("search-inp")?$("search-inp").value:"").toLowerCase();
+  const filtered=repairs.filter(r=>{
+    if(filterStatus!=="Tutti"&&r.status!==filterStatus)return false;
+    if(q)return r.id.includes(q)||(r.customerName||"").toLowerCase().includes(q)||(r.customerPhone||"").includes(q)||(r.model||"").toLowerCase().includes(q)||(r.brand||"").toLowerCase().includes(q);
+    return true;
+  });
+  const pages=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  if(currentPage>pages)currentPage=pages;
+  const page=filtered.slice((currentPage-1)*PER_PAGE,currentPage*PER_PAGE);
+  const body=$("tbl-body");if(!body)return;body.innerHTML="";
+  if(!page.length){
+    body.innerHTML=`<tr><td colspan="11" style="padding:48px;text-align:center;color:#9CA3AF;font-size:13px;">Nessun ordine</td></tr>`;
+  } else {
+    page.forEach(r=>{
+      const sc=STATUS_STYLE[r.status]||STATUS_STYLE["Da iniziare"];
+      const urgent=r.status==="Da iniziare",inlav=r.status==="In lavorazione",done=r.status==="Pronto";
+      let rowCls="row-normal";if(urgent)rowCls="row-urgent";else if(inlav)rowCls="row-in";else if(done)rowCls="row-done";
+      const tot=(r.items||[]).reduce((s,x)=>s+x.qty*x.price,0);
+      const dep=parseFloat(r.deposit)||0;
+      const parts=r.createdAt?r.createdAt.split(" "):["",""];
+      const svcHtml=(r.items||[]).map(it=>`<span class="badge-svc">${it.name}</span>`).join("")||'<span style="color:#E5E7EB;">—</span>';
+      const exp=fmtExpected(r.expectedDate);
+      const tr=document.createElement("tr");tr.className=rowCls;
+      tr.innerHTML=`
+        <td style="padding:0 4px 0 6px;width:8px;">${urgent?'<span class="dot-urgent"></span>':''}</td>
+        <td class="mono-sm">${r.id}</td>
+        <td style="font-weight:${urgent||inlav||done?600:500};color:${urgent?"#92400E":inlav?"#1E40AF":done?"#065F46":"#111"};font-size:13px;">${r.customerName||'<span style="color:#D1D5DB">—</span>'}</td>
+        <td style="color:#6B7280;">${r.customerPhone||'<span style="color:#D1D5DB">—</span>'}</td>
+        <td>${badgesHtml(r.brand,r.model)}</td>
+        <td style="max-width:150px;">${svcHtml}</td>
+        <td><div style="font-size:11px;font-weight:500;">${parts[0]}</div><div style="font-size:10px;color:#9CA3AF;font-family:var(--mono);">${parts[1]}</div></td>
+        <td>${exp}</td>
+        <td style="font-weight:700;white-space:nowrap;">${tot>0?'€ '+tot.toFixed(2):'<span style="color:#D1D5DB">—</span>'}</td>
+        <td style="white-space:nowrap;">${dep>0?'<span style="color:#059669;font-weight:700;">€ '+dep.toFixed(2)+'</span>':'<span style="color:#E5E7EB">—</span>'}</td>
+        <td><select class="status-sel" style="background:${sc.bg};color:${sc.color};border-color:${sc.border};" onchange="changeStatus('${r.id}',this.value)" onclick="event.stopPropagation()">${STATUS_LIST.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}</select></td>`;
+      tr.addEventListener("click",()=>openEdit(r.id));
+      body.appendChild(tr);
+    });
+  }
+  $("pager-info").textContent=t("s_total")+" "+filtered.length;renderPager(pages);renderCards();
+}
+function badgesHtml(brand,model){let h="";if(brand)h+=`<span class="badge badge-brand">${brand}</span> `;if(model)h+=`<span class="badge badge-model">${model}</span>`;if(!brand&&!model)h='<span style="color:#D1D5DB;font-size:11px;">—</span>';return h;}
+function fmtExpected(str){if(!str)return'<span style="color:#E5E7EB;font-size:11px;">—</span>';try{const d=new Date(str);return`<div style="font-size:11px;font-weight:500;">${d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})}</div><div style="font-size:10px;color:#9CA3AF;font-family:var(--mono);">${d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>`;}catch{return str;}}
+function renderPager(pages){
+  const wrap=$("pager-btns");if(!wrap)return;wrap.innerHTML="";
+  const prev=document.createElement("button");prev.className="pg-btn";prev.textContent="‹";prev.disabled=currentPage===1;prev.onclick=()=>{currentPage--;renderTable();};wrap.appendChild(prev);
+  for(let i=1;i<=Math.min(pages,7);i++){const b=document.createElement("button");b.className="pg-btn"+(i===currentPage?" active":"");b.textContent=i;b.onclick=(p=>()=>{currentPage=p;renderTable();})(i);wrap.appendChild(b);}
+  if(pages>7){const sp=document.createElement("span");sp.textContent="…";sp.style.padding="0 3px";wrap.appendChild(sp);}
+  const next=document.createElement("button");next.className="pg-btn";next.textContent="›";next.disabled=currentPage>=pages||pages===0;next.onclick=()=>{currentPage++;renderTable();};wrap.appendChild(next);
+}
+function changeStatus(id,status){
+  const r=repairs.find(x=>x.id===id);if(!r)return;
+  r.status=status;if(status==="Consegnato")r.warrantyDate=nowStr();
+  persist();buildPills();renderTable();renderHomeStats();
+}
+function deleteRepair(id){
+  if(!confirm(t("confirm_del")))return;
+  repairs=repairs.filter(r=>r.id!==id);persist();buildPills();renderTable();renderHomeStats();closeAll();toast(t("deleted"));
+}
+
+// ── SELECTS ───────────────────────────────────────────────────────────
+function buildSelects(){
+  const fs=$("f-status");fs.innerHTML="";STATUS_LIST.forEach(s=>{const o=document.createElement("option");o.textContent=s;fs.appendChild(o);});
+  const fb=$("f-brand");fb.innerHTML="";BRANDS.forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=b||"— "+t("lbl_brand")+" —";fb.appendChild(o);});
+}
+
+// ── OPEN NEW / EDIT ───────────────────────────────────────────────────
+function openNew(){
+  editId=null;selCli=null;newCliMode=false;formItems=[];
+  $("cust-search").value="";$("cust-results").style.display="none";$("cust-nores").style.display="none";
+  renderStepper(1);$("ov-step1").classList.add("open");
+}
+function openEdit(id){
+  editId=id;const r=repairs.find(x=>x.id===id);if(!r)return;
+  formItems=[...(r.items||[])];selCli=customers.find(c=>c.id===r.customerId)||null;newCliMode=false;
+  populateForm(r);renderStepper2(true);renderCliDisplay();renderItems();renderTotals();
+  $("save-btn").textContent=t("save_edit");
+  const fl=$("foot-left");fl.innerHTML="";
+  const del=document.createElement("button");del.className="btn btn-danger btn-sm";del.textContent=t("del_order");del.onclick=()=>deleteRepair(id);
+  const prt=document.createElement("button");prt.className="btn btn-green btn-sm";prt.textContent=t("print_btn");prt.onclick=()=>printOrder(id);
+  fl.appendChild(del);fl.appendChild(prt);
+  $("ov-step2").classList.add("open");
+}
+function closeAll(){
+  $("ov-step1").classList.remove("open");$("ov-step2").classList.remove("open");
+  editId=null;selCli=null;newCliMode=false;formItems=[];patternSeq=[];patternDrawing=false;
+}
+
+// ── CUSTOMER SEARCH ───────────────────────────────────────────────────
+function searchCustomers(){
+  const q=($("cust-search").value||"").trim().toLowerCase();
+  if(!q){$("cust-results").style.display="none";$("cust-nores").style.display="none";return;}
+  const m=customers.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+  const res=$("cust-results"),nor=$("cust-nores");
+  if(!m.length){res.style.display="none";nor.textContent=t("nessun_cli")+' "'+q+'"';nor.style.display="block";return;}
+  nor.style.display="none";res.innerHTML="";
+  m.forEach(c=>{const d=document.createElement("div");d.className="cust-row";d.innerHTML=`<div><div style="font-weight:600;font-size:13px;">${c.name}</div><div style="font-size:11px;color:#6B7280;">${c.phone}</div></div><span style="font-size:11px;color:#2563EB;font-weight:600;">${t("seleziona")}</span>`;d.onclick=()=>{selCli=c;newCliMode=false;goStep2();};res.appendChild(d);});
+  res.style.display="block";
+}
+function skipAnon(){selCli=null;newCliMode=false;goStep2();}
+function skipToNew(){selCli=null;newCliMode=true;goStep2();}
+function goStep2(){
+  $("ov-step1").classList.remove("open");resetForm();renderStepper2(false);renderCliDisplay();renderItems();renderTotals();
+  $("save-btn").textContent=t("save_order");
+  const fl=$("foot-left");fl.innerHTML="";
+  const bk=document.createElement("button");bk.className="btn btn-ghost btn-sm";bk.textContent=t("back");bk.onclick=backToStep1;fl.appendChild(bk);
+  $("ov-step2").classList.add("open");
+}
+function backToStep1(){$("ov-step2").classList.remove("open");$("ov-step1").classList.add("open");}
+
+// ── CLI DISPLAY ───────────────────────────────────────────────────────
+function renderCliDisplay(){
+  const wrap=$("cli-display");
+  if(selCli){wrap.innerHTML=`<div style="background:#F0F9FF;border:1px solid #BFDBFE;border-radius:7px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:600;font-size:14px;">${selCli.name}</div><div style="font-size:12px;color:#6B7280;">${selCli.phone}</div></div>${!editId?`<button onclick="backToStep1()" style="background:none;border:none;color:#2563EB;font-size:11px;cursor:pointer;">${t("cambia")}</button>`:""}</div>`;}
+  else if(newCliMode){wrap.innerHTML=`<div class="grid2"><div><label class="lbl">${t("th_cli")}</label><input id="nc-name" placeholder="Mario Rossi"/></div><div><label class="lbl">${t("th_tel")}</label><input id="nc-phone" placeholder="+39 333 000 0000"/></div><div><label class="lbl">Email</label><input id="nc-email"/></div><div><label class="lbl">Doc.</label><input id="nc-doc"/></div><div class="span2"><label class="lbl">Indirizzo</label><input id="nc-addr"/></div></div>`;}
+  else{wrap.innerHTML=`<div style="padding:9px 12px;background:#F9FAFB;border-radius:6px;font-size:12px;color:#9CA3AF;font-family:var(--mono);">${t("anonimo")}</div>`;}
+}
+
+// ── FORM ──────────────────────────────────────────────────────────────
+function resetForm(){["f-model","f-imei","f-expected","f-password","f-notes","f-internal","f-deposit"].forEach(id=>{const el=$(id);if(el)el.value="";});$("f-status").value="Da iniziare";$("f-brand").value="";$("f-locktype").value="none";patternSeq=[];updateLockUI();initPatternSvg();formItems=[];}
+function populateForm(r){$("f-status").value=r.status||"Da iniziare";$("f-expected").value=r.expectedDate||"";$("f-brand").value=r.brand||"";$("f-model").value=r.model||"";$("f-imei").value=r.imei||"";$("f-locktype").value=r.lockType||"none";$("f-password").value=r.devicePassword||"";$("f-notes").value=r.notes||"";$("f-internal").value=r.internalNotes||"";$("f-deposit").value=r.deposit||"";patternSeq=r.devicePattern||[];updateLockUI();initPatternSvg();}
+
+// ── LOCK ──────────────────────────────────────────────────────────────
+function updateLockUI(){const v=$("f-locktype").value;$("lock-password-wrap").style.display=v==="password"?"block":"none";$("lock-pattern-wrap").style.display=v==="pattern"?"block":"none";if(v==="pattern")initPatternSvg();}
+
+// ── PATTERN ───────────────────────────────────────────────────────────
+const PTS=[{id:1,x:28,y:28},{id:2,x:85,y:28},{id:3,x:142,y:28},{id:4,x:28,y:85},{id:5,x:85,y:85},{id:6,x:142,y:85},{id:7,x:28,y:142},{id:8,x:85,y:142},{id:9,x:142,y:142}];
+function initPatternSvg(){
+  const svg=$("pattern-svg");if(!svg)return;svg.innerHTML="";
+  const lg=document.createElementNS("http://www.w3.org/2000/svg","g");lg.id="pattern-lines";svg.appendChild(lg);
+  PTS.forEach(p=>{
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    const hit=document.createElementNS("http://www.w3.org/2000/svg","circle");hit.setAttribute("cx",p.x);hit.setAttribute("cy",p.y);hit.setAttribute("r",18);hit.setAttribute("fill","transparent");
+    const oc=document.createElementNS("http://www.w3.org/2000/svg","circle");oc.setAttribute("cx",p.x);oc.setAttribute("cy",p.y);oc.setAttribute("r",7);oc.setAttribute("fill","#E5E7EB");oc.setAttribute("stroke","#D1D5DB");oc.setAttribute("stroke-width","1.5");oc.id="pdot-"+p.id;
+    g.appendChild(hit);g.appendChild(oc);
+    g.addEventListener("mousedown",e=>{e.preventDefault();patternDrawing=true;addToPattern(p.id);});
+    g.addEventListener("mouseenter",()=>{if(patternDrawing)addToPattern(p.id);});
+    svg.appendChild(g);
+  });
+  svg.addEventListener("mouseup",()=>{patternDrawing=false;});
+  svg.addEventListener("mouseleave",()=>{patternDrawing=false;});
+  redrawPattern();
+}
+function addToPattern(id){if(patternSeq.includes(id))return;patternSeq=[...patternSeq,id];redrawPattern();$("pattern-label").textContent="Pattern: "+patternSeq.join("-");$("pattern-clear-btn").style.display="inline";}
+function redrawPattern(){
+  const svg=$("pattern-svg");if(!svg)return;
+  PTS.forEach(p=>{const dot=document.getElementById("pdot-"+p.id);if(!dot)return;const active=patternSeq.includes(p.id);dot.setAttribute("r",active?10:7);dot.setAttribute("fill",active?"#2563EB":"#E5E7EB");dot.setAttribute("stroke",active?"#1D4ED8":"#D1D5DB");const innerId="pinner-"+p.id;let inner=document.getElementById(innerId);if(active&&!inner){inner=document.createElementNS("http://www.w3.org/2000/svg","circle");inner.setAttribute("cx",p.x);inner.setAttribute("cy",p.y);inner.setAttribute("r",4);inner.setAttribute("fill","#fff");inner.id=innerId;dot.parentNode.appendChild(inner);}else if(!active&&inner)inner.remove();});
+  const lg=document.getElementById("pattern-lines");if(!lg)return;lg.innerHTML="";
+  for(let i=0;i<patternSeq.length-1;i++){const a=PTS.find(p=>p.id===patternSeq[i]),b=PTS.find(p=>p.id===patternSeq[i+1]);if(!a||!b)continue;const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y);l.setAttribute("stroke","#2563EB");l.setAttribute("stroke-width","2.5");l.setAttribute("stroke-linecap","round");l.setAttribute("opacity","0.7");lg.appendChild(l);}
+}
+function clearPattern(){patternSeq=[];redrawPattern();$("pattern-label").textContent="Disegna il pattern";$("pattern-clear-btn").style.display="none";}
+
+// ── ITEMS (editable) ──────────────────────────────────────────────────
+function addItem(){
+  const name=($("item-name").value||"").trim();if(!name)return;
+  const qty=Math.max(1,parseInt($("item-qty").value)||1);
+  const price=parseFloat($("item-price").value)||0;
+  formItems.push({name,qty,price});$("item-name").value="";$("item-qty").value="1";$("item-price").value="";
+  renderItems();renderTotals();
+}
+function updateItem(i,field,val){
+  if(field==="qty")formItems[i].qty=Math.max(1,parseInt(val)||1);
+  else if(field==="price")formItems[i].price=parseFloat(val)||0;
+  else if(field==="name")formItems[i].name=val;
+  renderTotals();
+}
+function removeItem(i){formItems.splice(i,1);renderItems();renderTotals();}
+function renderItems(){
+  const body=$("items-body");body.innerHTML="";
+  if(!formItems.length){body.innerHTML=`<tr><td colspan="5" style="padding:14px;text-align:center;color:#D1D5DB;font-size:11px;">—</td></tr>`;return;}
+  formItems.forEach((it,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td><input value="${it.name}" style="width:100%;min-width:70px;" oninput="updateItem(${i},'name',this.value)"/></td>
+      <td><input type="number" min="1" value="${it.qty}" style="width:44px;text-align:center;" oninput="updateItem(${i},'qty',this.value)"/></td>
+      <td><input type="number" value="${it.price}" placeholder="0" style="width:60px;" oninput="updateItem(${i},'price',this.value)"/></td>
+      <td style="font-weight:700;white-space:nowrap;">€${(it.qty*it.price).toFixed(2)}</td>
+      <td style="text-align:center;"><button onclick="removeItem(${i})" style="background:none;border:none;color:#D1D5DB;font-size:14px;cursor:pointer;" onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#D1D5DB'">×</button></td>`;
+    body.appendChild(tr);
+  });
+}
+function renderTotals(){
+  const sub=formItems.reduce((s,x)=>s+x.qty*x.price,0);
+  $("subtotal-row").style.display=formItems.length?"flex":"none";$("subtotal-val").textContent="€ "+sub.toFixed(2);
+  $("total-row").style.display=formItems.length?"flex":"none";$("total-val").textContent="€ "+sub.toFixed(2);
+  renderDeposit(sub);
+}
+function renderDeposit(sub){
+  if(sub===undefined)sub=formItems.reduce((s,x)=>s+x.qty*x.price,0);
+  const dep=parseFloat($("f-deposit").value)||0,rem=sub-dep,rrow=$("remaining-row");
+  if(dep>0&&sub>0){rrow.style.display="flex";$("remaining-val").textContent="€ "+rem.toFixed(2);$("remaining-val").style.color=rem>0?"#DC2626":"#059669";}
+  else rrow.style.display="none";
+}
+
+// ── SAVE ──────────────────────────────────────────────────────────────
+function saveRepair(){
+  let cli=selCli;
+  if(newCliMode){
+    const name=(($("nc-name")||{}).value||"").trim(),phone=(($("nc-phone")||{}).value||"").trim();
+    if(name||phone){cli={id:"CLI-"+genId(),name,phone,email:(($("nc-email")||{}).value||"").trim(),docNumber:(($("nc-doc")||{}).value||"").trim(),address:(($("nc-addr")||{}).value||"").trim()};customers.unshift(cli);}
+  }
+  const data={brand:$("f-brand").value,model:$("f-model").value,imei:$("f-imei").value,lockType:$("f-locktype").value,devicePassword:$("f-password").value,devicePattern:[...patternSeq],expectedDate:$("f-expected").value,notes:$("f-notes").value,internalNotes:$("f-internal").value,status:$("f-status").value,items:[...formItems],deposit:$("f-deposit").value,customerId:cli?.id||null,customerName:cli?.name||"",customerPhone:cli?.phone||""};
+  if(editId){const idx=repairs.findIndex(r=>r.id===editId);if(idx>=0)repairs[idx]={...repairs[idx],...data};toast(t("updated"));persist();buildPills();renderTable();renderHomeStats();}
+  else{repairs.unshift({...data,id:genId(),createdAt:nowStr(),warrantyDate:""});toast(t("saved"));persist();buildPills();renderTable();renderHomeStats();closeAll();}
+}
+
+function buildReceiptHTML(r){
+  const notes=getNotes(),shop=getShopInfo();
+  const tot=(r.items||[]).reduce((s,x)=>s+x.qty*x.price,0);
+  const dep=parseFloat(r.deposit)||0,rem=tot-dep;
+  const exp=r.expectedDate?new Date(r.expectedDate).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+  const createdDate=r.createdAt||nowStr();
+  const svcRows=(r.items||[]).map(it=>`
+    <tr>
+      <td style="padding:3px 0;font-size:11px;vertical-align:top;word-break:break-word;font-weight:400;">${it.name}</td>
+      <td style="padding:3px 0;font-size:11px;text-align:center;white-space:nowrap;width:20px;font-weight:400;">${it.qty}</td>
+      <td style="padding:3px 0;font-size:11px;text-align:right;white-space:nowrap;font-weight:700;">€${(it.qty*it.price).toFixed(2)}</td>
+    </tr>`).join("");
+  const showPassword = r.lockType==="password" && r.devicePassword;
+  return`<!DOCTYPE html><html><head><meta charset="UTF-8"/>
+  <title>Ricevuta ${r.id}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:'Inter',Arial,sans-serif;
+      background:#fff;
+      width:72mm;
+      margin:0 auto;
+      padding:5mm 4mm;
+      font-size:11px;
+      color:#000;
+      font-weight:400;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .center{text-align:center;}
+    .sep{border:none;border-top:1.5px dashed #000;margin:6px 0;}
+    .sep-solid{border:none;border-top:2.5px solid #000;margin:6px 0;}
+    .row{display:flex;justify-content:space-between;align-items:baseline;margin:3px 0;font-size:11px;font-weight:400;}
+    .row.big{font-size:15px;font-weight:700;padding:4px 0;}
+    .lbl{font-size:9px;color:#000;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;margin-top:8px;font-weight:700;}
+    .val{font-size:13px;font-weight:700;}
+    .shopname{font-size:15px;font-weight:700;letter-spacing:-.2px;color:#000;}
+    .shopinfo{font-size:10px;color:#000;line-height:1.6;font-weight:400;}
+    .ordid{font-family:'Courier New',monospace;font-size:10px;color:#000;letter-spacing:.04em;font-weight:400;}
+    table{width:100%;border-collapse:collapse;}
+    thead th{
+      font-size:9px;color:#000;text-transform:uppercase;
+      letter-spacing:.05em;padding:3px 0;
+      border-bottom:1.5px solid #000;font-weight:700;
+    }
+    thead th:nth-child(2){text-align:center;}
+    thead th:nth-child(3){text-align:right;}
+    .custom-text{font-size:9px;color:#000;line-height:1.5;margin-top:4px;white-space:pre-wrap;font-weight:400;}
+    .sign-area{margin-top:28px;margin-bottom:6px;}
+    .sign-box{border:1.5px solid #000;border-radius:4px;height:60px;width:100%;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;}
+    .sign-label{font-size:10px;color:#000;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+    @media print{
+      body{margin:0;padding:4mm 3mm;width:72mm;}
+      @page{size:72mm auto;margin:0;}
+    }
+  </style>
+  </head><body>
+
+  <!-- INTESTAZIONE -->
+  <div class="center" style="margin-bottom:8px;">
+    <div class="shopname">${shop.name||currentStore.name}</div>
+    ${shop.address||shop.city?`<div class="shopinfo">${[shop.address,shop.city].filter(Boolean).join(' — ')}</div>`:''}
+    ${shop.phone?`<div class="shopinfo">Tel: ${shop.phone}</div>`:''}
+  </div>
+
+  <hr class="sep-solid"/>
+
+  <!-- NUMERO ORDINE + DATA -->
+  <div class="center" style="margin:5px 0;">
+    <div class="ordid">Ordine #${r.id}</div>
+    <div style="font-size:10px;font-weight:400;margin-top:2px;">${createdDate}</div>
+  </div>
+
+  <hr class="sep"/>
+
+  <!-- CLIENTE -->
+  <div class="lbl">Cliente</div>
+  <div class="val">${r.customerName||'—'}</div>
+  ${r.customerPhone?`<div style="font-size:10px;font-weight:400;">Tel: ${r.customerPhone}</div>`:''}
+
+  <hr class="sep"/>
+
+  <!-- RIPARAZIONE -->
+  <div class="lbl">Riparazione</div>
+  ${r.brand||r.model?`<div class="val">${[r.brand,r.model].filter(Boolean).join(' ')}</div>`:''}
+  ${r.imei?`<div style="font-size:10px;font-weight:400;margin-top:2px;">IMEI: ${r.imei}</div>`:''}
+  ${showPassword?`<div style="font-size:10px;font-weight:400;margin-top:2px;">Password: ${r.devicePassword}</div>`:''}
+  <div class="row" style="margin-top:4px;"><span style="font-size:10px;font-weight:400;">Data inizio</span><span style="font-size:10px;font-weight:400;">${createdDate}</span></div>
+  ${r.expectedDate&&r.expectedDate!==''?`<div class="row"><span style="font-size:10px;font-weight:400;">Consegna prevista</span><span style="font-size:11px;font-weight:700;">${exp}</span></div>`:''}
+  ${r.notes?`<div style="font-size:10px;font-weight:400;margin-top:4px;">${r.notes}</div>`:''}
+
+  <hr class="sep"/>
+
+  <!-- SERVIZI / PRODOTTI -->
+  <div class="lbl">Servizi / Prodotti</div>
+  ${(r.items||[]).length?`
+  <table style="margin-top:4px;">
+    <thead><tr><th>Descrizione</th><th style="text-align:center;">Q</th><th style="text-align:right;">Tot</th></tr></thead>
+    <tbody>${svcRows}</tbody>
+  </table>`:`<div style="font-size:10px;font-weight:400;margin-top:3px;">—</div>`}
+
+  <hr class="sep"/>
+
+  <!-- TOTALI -->
+  ${dep>0?`<div class="row"><span style="font-weight:400;">Acconto versato</span><span style="font-weight:400;">€ ${dep.toFixed(2)}</span></div>`:''}
+  ${dep>0?`<div class="row"><span style="font-weight:400;">Rimanente</span><span style="font-weight:700;">€ ${rem.toFixed(2)}</span></div>`:''}
+  <div class="row big"><span>TOTALE</span><span>€ ${tot.toFixed(2)}</span></div>
+
+  <hr class="sep-solid"/>
+
+  <!-- TESTO PERSONALIZZATO -->
+  ${notes.customText?`<div class="custom-text">${notes.customText}</div>`:''}
+
+  <!-- FIRMA / TIMBRO -->
+  <div style="margin-top:24px;margin-bottom:6px;">
+    <div style="border:1.5px solid #000;border-radius:4px;height:64px;width:100%;background:transparent;"></div>
+    <div style="text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:5px;">Firma / Timbro</div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      var closed = false;
+      function closeWin() { if (!closed) { closed = true; window.close(); } }
+      window.onafterprint = closeWin;
+      window.print();
+      setTimeout(closeWin, 60000);
+    };
+  <\/script>
+  </body></html>`;
+}
+function printOrder(id){
+  const r=repairs.find(x=>x.id===id);if(!r)return;
+  const win=window.open("","_blank");win.document.write(buildReceiptHTML(r));win.document.close();
+}
+function previewReceipt(){
+  // preview with dummy data
+  const dummy={id:"1778328412",createdAt:nowStr(),customerName:"Mario Rossi",customerPhone:"3895777243",brand:"Redmi",model:"14C",imei:"354100000000001",lockType:"password",devicePassword:"1234",expectedDate:"",notes:"Schermo rotto angolo sinistro",items:[{name:"Cover fucsia",qty:1,price:7.99},{name:"Pellicola vetro",qty:1,price:5.00}],deposit:5,status:"Da iniziare"};
+  const win=window.open("","_blank");win.document.write(buildReceiptHTML(dummy));win.document.close();
+}
+
+// ── STEPPERS ──────────────────────────────────────────────────────────
+function makeStepperHTML(steps,current){
+  let html='<div class="stepper">';
+  steps.forEach((s,i)=>{
+    const n=i+1,done=n<current,active=n===current;
+    const cls=active?"s-active":done?"s-done":"s-idle";
+    const lblCls=active?"s-active":"s-idle";
+    html+=`<div class="step-item"><div class="step-col"><div class="step-circle ${cls}">${done?"✓":n}</div><span class="step-lbl ${lblCls}">${s}</span></div></div>`;
+    if(i<steps.length-1) html+=`<div class="step-conn"></div>`;
+  });
+  html+='</div>';
+  return html;
+}
+function renderStepper(current){$("stepper1").innerHTML=makeStepperHTML([t("step1_title"),t("sec_rep")],current);}
+function renderStepper2(isEdit){$("stepper2").innerHTML=isEdit?`<span style="font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:-.01em;">${t("save_edit")}</span>`:makeStepperHTML([t("step1_title"),t("sec_rep")],2);}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+(function(){
+  currentLang=loadLS("dp_lang","it");
+  $("lang-it").classList.toggle("active-lang",currentLang==="it");
+  $("lang-zh").classList.toggle("active-lang",currentLang==="zh");
+  applyLang();
+})();
+</script>
+</body>
+</html>
